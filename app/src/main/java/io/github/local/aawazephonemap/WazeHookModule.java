@@ -33,6 +33,8 @@ public final class WazeHookModule implements IXposedHookLoadPackage {
         Class<?> providerClass = XposedHelpers.findClassIfExists(
                 PROJECTION_STATE_PROVIDER, lpparam.classLoader);
         if (providerClass == null) {
+            XposedBridge.log(TAG + "Not active in " + lpparam.processName + ": "
+                    + PROJECTION_STATE_PROVIDER + " not found in this Android Auto version");
             return;
         }
 
@@ -69,10 +71,17 @@ public final class WazeHookModule implements IXposedHookLoadPackage {
                             param.setResult(cursor);
                         }
                     });
+            if (hooks.isEmpty()) {
+                XposedBridge.log(TAG + "Not active in " + lpparam.processName
+                        + ": ProjectionStateProvider declares no query() method");
+                return;
+            }
             XposedBridge.log(TAG + "Armed " + hooks.size()
                     + " query overload(s) in " + lpparam.processName);
         } catch (Throwable t) {
-            XposedBridge.log(TAG + "Failed to hook ProjectionStateProvider: " + t);
+            XposedBridge.log(TAG + "Failed to hook ProjectionStateProvider in "
+                    + lpparam.processName);
+            XposedBridge.log(t);
         }
     }
 }

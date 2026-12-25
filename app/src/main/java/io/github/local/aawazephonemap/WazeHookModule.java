@@ -7,6 +7,7 @@ import java.util.Set;
 
 import de.robv.android.xposed.IXposedHookLoadPackage;
 import de.robv.android.xposed.XC_MethodHook;
+import de.robv.android.xposed.XSharedPreferences;
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
@@ -25,10 +26,24 @@ public final class WazeHookModule implements IXposedHookLoadPackage {
     private static final String PROJECTION_STATE_PROVIDER =
             "com.google.android.apps.auto.components.projectionstate.ProjectionStateProvider";
 
+    private static void startPhoneFocusIfEnabled(ClassLoader systemServer) {
+        XSharedPreferences prefs =
+                new XSharedPreferences(BuildConfig.APPLICATION_ID, Settings.FILE);
+        if (!prefs.getBoolean(Settings.KEEP_PHONE_FOCUS, false)) {
+            return;
+        }
+        new PhoneFocusKeeper(systemServer, (message, error) -> {
+            XposedBridge.log(TAG + message);
+            if (error != null) {
+                XposedBridge.log(error);
+            }
+        }).start();
+    }
+
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) {
         if (SYSTEM_SERVER_PKG.equals(lpparam.packageName)) {
-            PhoneFocusHook.installIfEnabled(lpparam);
+            startPhoneFocusIfEnabled(lpparam.classLoader);
             return;
         }
         if (!GEARHEAD_PKG.equals(lpparam.packageName)) {

@@ -46,16 +46,16 @@ public final class MainActivity extends Activity {
         toggle.setPadding(0, gap, 0, gap / 3);
         toggle.setEnabled(prefs != null);
         if (prefs != null) {
-            toggle.setChecked(prefs.getBoolean(PhoneFocusHook.KEY_KEEP_PHONE_FOCUS, false));
+            toggle.setChecked(prefs.getBoolean(Settings.KEEP_PHONE_FOCUS, false));
             toggle.setOnCheckedChangeListener((button, checked) -> prefs.edit()
-                    .putBoolean(PhoneFocusHook.KEY_KEEP_PHONE_FOCUS, checked).apply());
+                    .putBoolean(Settings.KEEP_PHONE_FOCUS, checked).apply());
         }
         content.addView(toggle);
 
         TextView help = new TextView(this);
         help.setText(prefs != null
-                ? "Stops KM Auto's car screen from taking focus from the phone. "
-                        + "The keyboard does not work in apps on the car screen while this is on. "
+                ? "After you touch KM Auto's car screen, returns focus to Waze on the phone. "
+                        + "Waits while the keyboard is open on the car screen. "
                         + "Needs System Framework in this module's LSPosed scope. "
                         + "Reboot after each change."
                 : "Enable this module in LSPosed, then reopen this screen to change this.");
@@ -70,7 +70,7 @@ public final class MainActivity extends Activity {
     @SuppressWarnings("deprecation")
     private SharedPreferences openSharedSettings() {
         try {
-            return getSharedPreferences(PhoneFocusHook.PREFS, Context.MODE_WORLD_READABLE);
+            return getSharedPreferences(Settings.FILE, Context.MODE_WORLD_READABLE);
         } catch (SecurityException e) {
             return null;
         }

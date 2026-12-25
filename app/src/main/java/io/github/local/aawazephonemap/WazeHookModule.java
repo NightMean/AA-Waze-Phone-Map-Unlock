@@ -18,6 +18,7 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 public final class WazeHookModule implements IXposedHookLoadPackage {
     private static final String TAG = "[AAWazePhoneMap] ";
     private static final String GEARHEAD_PKG = "com.google.android.projection.gearhead";
+    private static final String SYSTEM_SERVER_PKG = "android";
     private static final String WAZE_PKG = "com.waze";
     private static final String CAR_CONNECTION_STATE = "CarConnectionState";
     private static final int NOT_CONNECTED = 0;
@@ -26,6 +27,10 @@ public final class WazeHookModule implements IXposedHookLoadPackage {
 
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) {
+        if (SYSTEM_SERVER_PKG.equals(lpparam.packageName)) {
+            PhoneFocusHook.installIfEnabled(lpparam);
+            return;
+        }
         if (!GEARHEAD_PKG.equals(lpparam.packageName)) {
             return;
         }

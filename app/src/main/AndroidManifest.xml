@@ -10,7 +10,7 @@
             android:value="true" />
         <meta-data
             android:name="xposeddescription"
-            android:value="Keeps Waze map active on the phone while connected to Android Auto without hooking display/projection." />
+            android:value="Keeps Waze map active on the phone while connected to Android Auto." />
         <meta-data
             android:name="xposedminversion"
             android:value="93" />

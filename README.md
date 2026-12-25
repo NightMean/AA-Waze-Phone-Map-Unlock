@@ -1,6 +1,6 @@
 <div align="center">
   <h1>AA-Waze-Phone-Map-Unlock</h1>
-  <p>Minimal LSPosed module that keeps Waze's map active on your phone while connected to Android Auto, without hooking display or projection.</p>
+  <p>Minimal LSPosed module that keeps Waze's map active on your phone while connected to Android Auto.</p>
 </div>
 
 <p align="center">
@@ -13,10 +13,24 @@
 
 Full Android Auto mirroring modules hook `LoadedApk`, `Instrumentation`, and display/projection classes inside `gearhead` and `system_server`. When paired with another Zygisk/Pine projection engine (such as KM Auto), those overlapping hooks collide and crash `gearhead` with `SIGABRT`.
 
-This module isolates only the Waze connection-state check:
+By default, this module isolates only the Waze connection-state check:
 - Hooks only `com.google.android.apps.auto.components.projectionstate.ProjectionStateProvider.query(...)` inside `com.google.android.projection.gearhead`.
 - Returns `CarConnectionState = 0` (`NOT_CONNECTED`) only when `callingPackage == "com.waze"`.
 - Leaves `system_server`, `LoadedApk`, `Instrumentation`, and all display/layout classes untouched.
+
+## Keep Phone Focus (Experimental)
+
+With KM Auto, a touch on the car screen takes focus away from the phone. This option keeps the focus on the phone, for cases where the Waze map stops following after such a touch. It is off by default, and no `system_server` hook is installed while it is off.
+
+It is not confirmed that lost focus is what stops the map, and the option has not been tested in a car.
+
+1. In **LSPosed Manager**, add **System Framework** to the scope of **AA Waze Phone Map**.
+2. Open the module's settings from LSPosed Manager and turn on **Keep phone focus**.
+3. Reboot. The LSPosed log shows `Phone focus hook armed`, then `Car display can no longer take phone focus` when KM Auto connects.
+
+While the option is on, the keyboard does not work in apps on the car screen, because Android connects it only to the display that has the main focus. To undo the change, turn the option off or remove **System Framework** from the scope, then reboot.
+
+The option needs Android 14 or later. It hooks `VirtualDisplayDevice.getDisplayDeviceInfoLocked()` and adds `VIRTUAL_DISPLAY_FLAG_STEAL_TOP_FOCUS_DISABLED` only to displays whose name starts with `KmDisplay`.
 
 ## Requirements
 

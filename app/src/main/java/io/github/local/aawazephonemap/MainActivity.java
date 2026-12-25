@@ -2,6 +2,7 @@ package io.github.local.aawazephonemap;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 public final class MainActivity extends Activity {
@@ -18,6 +19,12 @@ public final class MainActivity extends Activity {
                         + "It hooks only ProjectionStateProvider.query() for Waze so Waze "
                         + "keeps its map on the phone while connected to Android Auto."
         );
-        setContentView(view);
+
+        // Android 15+ draws edge-to-edge, so without insets the action bar covers the text.
+        // The insets go on a wrapper because fitsSystemWindows replaces the view's own padding.
+        ScrollView container = new ScrollView(this);
+        container.setFitsSystemWindows(true);
+        container.addView(view);
+        setContentView(container);
     }
 }

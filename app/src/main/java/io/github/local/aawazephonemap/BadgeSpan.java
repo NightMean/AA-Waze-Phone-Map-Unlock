@@ -16,8 +16,8 @@ final class BadgeSpan extends ReplacementSpan {
     private final float padding;
 
     private BadgeSpan(Context context) {
-        background = context.getColor(R.color.notice);
-        foreground = context.getColor(R.color.on_notice);
+        background = context.getColor(R.color.badge);
+        foreground = context.getColor(R.color.on_badge);
         padding = 8 * context.getResources().getDisplayMetrics().density;
     }
 

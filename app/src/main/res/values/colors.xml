@@ -4,8 +4,11 @@
     <color name="text">@android:color/system_neutral1_900</color>
     <color name="text_secondary">@android:color/system_neutral2_700</color>
     <color name="accent">@android:color/system_accent1_600</color>
-    <color name="notice">@android:color/system_accent1_100</color>
-    <color name="on_notice">@android:color/system_accent1_900</color>
+    <!-- Yellow in the dark theme too, so that a setup problem stands out. -->
+    <color name="notice">#FFD65C</color>
+    <color name="on_notice">#2E2400</color>
+    <color name="badge">@android:color/system_accent1_100</color>
+    <color name="on_badge">@android:color/system_accent1_900</color>
     <color name="donate_option">@android:color/system_neutral2_100</color>
     <color name="icon_background">#8FA6E8</color>
     <color name="windshield">@android:color/system_neutral2_50</color>

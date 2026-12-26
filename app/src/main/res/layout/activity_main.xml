@@ -71,7 +71,7 @@
             android:layout_height="0dp"
             android:layout_weight="1" />
 
-        <io.github.local.aawazephonemap.CenteredFlowLayout
+        <dev.nightmean.aawazephonemap.CenteredFlowLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="12dp"
@@ -94,9 +94,9 @@
                 style="@style/FooterAction"
                 android:drawableStart="@drawable/ic_heart_pulse"
                 android:text="@string/donate" />
-        </io.github.local.aawazephonemap.CenteredFlowLayout>
+        </dev.nightmean.aawazephonemap.CenteredFlowLayout>
 
-        <io.github.local.aawazephonemap.CenteredFlowLayout
+        <dev.nightmean.aawazephonemap.CenteredFlowLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="12dp">
@@ -110,7 +110,7 @@
                 android:id="@+id/privacy"
                 style="@style/FooterLink"
                 android:text="@string/privacy" />
-        </io.github.local.aawazephonemap.CenteredFlowLayout>
+        </dev.nightmean.aawazephonemap.CenteredFlowLayout>
 
         <TextView
             android:id="@+id/version"

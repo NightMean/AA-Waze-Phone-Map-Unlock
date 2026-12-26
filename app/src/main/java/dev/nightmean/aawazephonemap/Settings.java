@@ -1,4 +1,4 @@
-package io.github.local.aawazephonemap;
+package dev.nightmean.aawazephonemap;
 
 import android.content.SharedPreferences;
 

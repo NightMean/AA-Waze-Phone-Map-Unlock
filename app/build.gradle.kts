@@ -12,11 +12,11 @@ val gitHash: String = git("rev-parse", "--short", "HEAD").orEmpty().ifEmpty { "u
         if (git("status", "--porcelain").isNullOrEmpty()) "" else "-dirty"
 
 android {
-    namespace = "io.github.local.aawazephonemap"
+    namespace = "dev.nightmean.aawazephonemap"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "io.github.local.aawazephonemap"
+        applicationId = "dev.nightmean.aawazephonemap"
         minSdk = 31
         targetSdk = 36
         versionCode = 1

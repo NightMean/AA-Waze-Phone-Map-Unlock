@@ -2,11 +2,12 @@
 <resources>
     <string name="app_name">AA Waze Phone Map</string>
     <string name="module_description">Keeps Waze map active on the phone while connected to Android Auto.</string>
-    <string name="summary">Waze keeps its map on this phone while Android Auto is connected.</string>
+    <string name="module_title">Waze map on this phone</string>
+    <string name="module_summary">Waze keeps its map here while Android Auto is connected.</string>
     <string name="phone_focus_title">Keep phone focus</string>
-    <string name="phone_focus_summary">After you touch KM Auto\'s car screen, Waze on the phone becomes active again. Experimental.</string>
-    <string name="notice_module_off">This module is off. In LSPosed, turn it on for Android Auto, then restart the phone.</string>
-    <string name="notice_turned_on">To finish, add System Framework to this module\'s scope in LSPosed, then restart the phone.</string>
-    <string name="notice_turned_off">Restart the phone to finish.</string>
+    <string name="phone_focus_summary">After you touch <a href="https://koalamirror.com">KM Auto</a>\'s car screen, Waze on the phone becomes active again.</string>
+    <string name="experimental">Experimental</string>
+    <string name="notice_module_off">This module is off in LSPosed. Turn it on there for Android Auto, then restart the phone.</string>
+    <string name="notice_needs_system_framework">To finish, add System Framework to this module\'s scope in LSPosed, then restart the phone.</string>
     <string name="version">Version %1$s</string>
 </resources>

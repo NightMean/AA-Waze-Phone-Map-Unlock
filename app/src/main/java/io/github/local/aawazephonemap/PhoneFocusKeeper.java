@@ -1,7 +1,10 @@
 package io.github.local.aawazephonemap;
 
 import android.app.ActivityManager;
+import android.content.BroadcastReceiver;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.hardware.display.DisplayManager;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -18,6 +21,7 @@ import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.util.List;
+import java.util.function.BooleanSupplier;
 
 /**
  * Gives the main focus back to the phone after a touch on KM Auto's car display.
@@ -44,7 +48,9 @@ final class PhoneFocusKeeper {
 
     private final Runnable check = guarded(this::check);
     private final ClassLoader systemServer;
+    private final BooleanSupplier readSetting;
     private final Log log;
+    private Context context;
     private Handler handler;
     private WindowManagerAccess windows;
     private KeyboardAccess keyboard;
@@ -52,6 +58,8 @@ final class PhoneFocusKeeper {
     private DisplayManager displays;
 
     private int bootPolls;
+    private boolean enabled;
+    private boolean receiving;
     private int carDisplay = Display.INVALID_DISPLAY;
     private boolean listening;
     private long carOnTopSince;
@@ -62,8 +70,10 @@ final class PhoneFocusKeeper {
     private volatile boolean touching;
     private volatile boolean phoneHasFocus;
 
-    PhoneFocusKeeper(ClassLoader systemServer, Log log) {
+    /** @param readSetting reads the current value from storage each time it is called */
+    PhoneFocusKeeper(ClassLoader systemServer, BooleanSupplier readSetting, Log log) {
         this.systemServer = systemServer;
+        this.readSetting = readSetting;
         this.log = log;
     }
 
@@ -80,10 +90,17 @@ final class PhoneFocusKeeper {
             try {
                 task.run();
             } catch (Throwable t) {
+                enabled = false;
                 carDisplay = Display.INVALID_DISPLAY;
                 handler.removeCallbacksAndMessages(null);
                 if (displays != null) {
                     displays.unregisterDisplayListener(displayListener);
+                    displays = null;
+                }
+                if (receiving) {
+                    receiving = false;
+                    // Without an answer, the settings screen reports that this part is missing.
+                    context.unregisterReceiver(reloadReceiver);
                 }
                 log.write("Phone focus stopped after an error", t);
             }
@@ -102,16 +119,48 @@ final class PhoneFocusKeeper {
         }
 
         Class<?> activityThread = Class.forName("android.app.ActivityThread");
-        Context context = (Context) activityThread.getMethod("getSystemContext")
+        context = (Context) activityThread.getMethod("getSystemContext")
                 .invoke(activityThread.getMethod("currentActivityThread").invoke(null));
         windows = new WindowManagerAccess(systemServer);
         keyboard = new KeyboardAccess(systemServer);
         activities = context.getSystemService(ActivityManager.class);
         displays = context.getSystemService(DisplayManager.class);
         displays.registerDisplayListener(displayListener, handler);
-        log.write("Phone focus ready", null);
+        // Any app can send this, but it only makes this class read its own settings again.
+        context.registerReceiver(reloadReceiver, new IntentFilter(Settings.ACTION_RELOAD), null,
+                handler, Context.RECEIVER_EXPORTED);
+        receiving = true;
+        enabled = readSetting.getAsBoolean();
+        log.write("Phone focus ready, " + (enabled ? "on" : "off"), null);
         for (Display display : displays.getDisplays()) {
             attachIfCarDisplay(display);
+        }
+    }
+
+    private final BroadcastReceiver reloadReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            boolean ordered = isOrderedBroadcast();
+            guarded(() -> {
+                reloadSetting();
+                if (ordered) {
+                    setResultCode(Settings.RESULT_RUNNING);
+                }
+            }).run();
+        }
+    };
+
+    private void reloadSetting() {
+        boolean before = enabled;
+        enabled = readSetting.getAsBoolean();
+        if (enabled == before) {
+            return;
+        }
+        log.write("Phone focus turned " + (enabled ? "on" : "off"), null);
+        carOnTopSince = 0;
+        phoneHasFocus = false;
+        if (enabled && carDisplay != Display.INVALID_DISPLAY) {
+            scheduleCheck();
         }
     }
 
@@ -157,7 +206,7 @@ final class PhoneFocusKeeper {
     }
 
     private void check() throws ReflectiveOperationException {
-        if (carDisplay == Display.INVALID_DISPLAY) {
+        if (!enabled || carDisplay == Display.INVALID_DISPLAY) {
             return;
         }
         scheduleCheck();
@@ -195,7 +244,7 @@ final class PhoneFocusKeeper {
      * so its next request for the keyboard would fail.
      */
     private void reconnectCarApp() throws ReflectiveOperationException {
-        if (carDisplay == Display.INVALID_DISPLAY) {
+        if (!enabled || carDisplay == Display.INVALID_DISPLAY) {
             return;
         }
         windows.moveToTop(carDisplay);

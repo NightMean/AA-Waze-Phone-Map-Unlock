@@ -26,13 +26,12 @@ public final class WazeHookModule implements IXposedHookLoadPackage {
     private static final String PROJECTION_STATE_PROVIDER =
             "com.google.android.apps.auto.components.projectionstate.ProjectionStateProvider";
 
-    private static void startPhoneFocusIfEnabled(ClassLoader systemServer) {
-        XSharedPreferences prefs =
-                new XSharedPreferences(BuildConfig.APPLICATION_ID, Settings.FILE);
-        if (!prefs.getBoolean(Settings.KEEP_PHONE_FOCUS, false)) {
-            return;
-        }
-        new PhoneFocusKeeper(systemServer, (message, error) -> {
+    private static void startPhoneFocus(ClassLoader systemServer) {
+        XSharedPreferences prefs = openSettings();
+        new PhoneFocusKeeper(systemServer, () -> {
+            prefs.reload();
+            return Settings.isPhoneFocusOn(prefs);
+        }, (message, error) -> {
             XposedBridge.log(TAG + message);
             if (error != null) {
                 XposedBridge.log(error);
@@ -40,10 +39,14 @@ public final class WazeHookModule implements IXposedHookLoadPackage {
         }).start();
     }
 
+    private static XSharedPreferences openSettings() {
+        return new XSharedPreferences(BuildConfig.APPLICATION_ID, Settings.FILE);
+    }
+
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) {
         if (SYSTEM_SERVER_PKG.equals(lpparam.packageName)) {
-            startPhoneFocusIfEnabled(lpparam.classLoader);
+            startPhoneFocus(lpparam.classLoader);
             return;
         }
         if (!GEARHEAD_PKG.equals(lpparam.packageName)) {
@@ -58,6 +61,7 @@ public final class WazeHookModule implements IXposedHookLoadPackage {
             return;
         }
 
+        XSharedPreferences prefs = openSettings();
         try {
             Set<XC_MethodHook.Unhook> hooks = XposedBridge.hookAllMethods(
                     providerClass, "query", new XC_MethodHook() {
@@ -67,6 +71,12 @@ public final class WazeHookModule implements IXposedHookLoadPackage {
                                 return;
                             }
                             if (!WAZE_PKG.equals(provider.getCallingPackage())) {
+                                return;
+                            }
+                            // Waze asks only when the connection changes, so reading the file each
+                            // time is cheap and makes the switch work without a restart.
+                            prefs.reload();
+                            if (!Settings.isModuleOn(prefs)) {
                                 return;
                             }
 

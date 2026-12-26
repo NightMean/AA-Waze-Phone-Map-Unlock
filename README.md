@@ -11,16 +11,20 @@
 
 ## Why This Exists
 
-Full Android Auto mirroring modules hook `LoadedApk`, `Instrumentation`, and display/projection classes inside `gearhead` and `system_server`. When paired with another Zygisk/Pine projection engine (such as KM Auto), those overlapping hooks collide and crash `gearhead` with `SIGABRT`.
+Full Android Auto mirroring modules hook `LoadedApk`, `Instrumentation`, and display/projection classes inside `gearhead` and `system_server`. When paired with another Zygisk/Pine projection engine (such as [KM Auto](https://koalamirror.com)), those overlapping hooks collide and crash `gearhead` with `SIGABRT`.
 
 By default, this module isolates only the Waze connection-state check:
 - Hooks only `com.google.android.apps.auto.components.projectionstate.ProjectionStateProvider.query(...)` inside `com.google.android.projection.gearhead`.
 - Returns `CarConnectionState = 0` (`NOT_CONNECTED`) only when `callingPackage == "com.waze"`.
 - Leaves `system_server`, `LoadedApk`, `Instrumentation`, and all display/layout classes untouched.
 
+## Turn It Off Without a Reboot
+
+Open the module's settings from LSPosed Manager and turn off **Waze map on this phone**. Waze is told to check the connection again, and gets Android Auto's real answer. If the Waze map does not change, restart Waze. Turning the module off in LSPosed Manager still needs a reboot.
+
 ## Keep Phone Focus (Experimental)
 
-With KM Auto, a touch on the car screen takes focus away from the phone. This option gives the focus back to Waze, for cases where the Waze map stops following after such a touch. It is off by default, and nothing runs in `system_server` while it is off.
+With KM Auto, a touch on the car screen takes focus away from the phone. This option gives the focus back to Waze, for cases where the Waze map stops following after such a touch. It is off by default. While it is off, the module only waits in `system_server` for a change of the setting, and only if you added System Framework to its scope.
 
 - About 1 second after the last touch on the car screen, the focus returns to the phone.
 - While a keyboard is open on the car screen, the focus stays there. After you close it, or tap a text field without typing, the focus returns after about 4 seconds.
@@ -28,11 +32,10 @@ With KM Auto, a touch on the car screen takes focus away from the phone. This op
 
 It is not confirmed that lost focus is what stops the map, and the option has not been tested in a car.
 
-1. In **LSPosed Manager**, add **System Framework** to the scope of **AA Waze Phone Map**.
-2. Open the module's settings from LSPosed Manager and turn on **Keep phone focus**.
-3. Reboot. The LSPosed log shows `Phone focus ready`, then `Car display ... connected` and `Returned focus to the phone` when you use KM Auto.
+1. In **LSPosed Manager**, add **System Framework** to the scope of **AA Waze Phone Map**, then reboot. This is needed once, and again after each update of the module.
+2. Open the module's settings from LSPosed Manager and turn on **Keep phone focus**. You can turn it on or off at any time without a reboot.
 
-To undo the change, turn the option off or remove **System Framework** from the scope, then reboot.
+The LSPosed log shows `Phone focus ready` after the reboot, then `Car display ... connected` and `Returned focus to the phone` when you use KM Auto.
 
 The option calls Android's own window manager and hooks no methods, so it does not overlap with KM Auto's hooks. It uses internal names that were checked on Android 16 and 17. If a name is missing on another version, the option stops, writes the reason to the LSPosed log, and changes nothing.
 

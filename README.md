@@ -18,8 +18,6 @@ When Android Auto connects, Waze moves its map to the car screen and hides it on
 - **Waze map on this phone:** tells Waze that no car is connected. Other apps still get the real answer.
 - **Keep phone focus** (experimental, off by default): keeps the map on your phone centered on your car after you touch the car screen in [KM Auto](https://koalamirror.com).
 
-[How it works](docs/HOW_IT_WORKS.md) explains both options in detail.
-
 ## Requirements
 
 - Rooted Android 12+ device (any manufacturer); **Keep phone focus** needs Android 16+

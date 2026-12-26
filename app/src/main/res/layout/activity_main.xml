@@ -21,7 +21,7 @@
             android:importantForAccessibility="no"
             android:maxHeight="@dimen/picture_max_height"
             android:scaleType="fitStart"
-            android:src="@drawable/two_screens" />
+            android:src="@drawable/dashboard_picture" />
 
         <TextView
             android:layout_width="match_parent"

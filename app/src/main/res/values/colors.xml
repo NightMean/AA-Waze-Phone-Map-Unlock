@@ -6,9 +6,19 @@
     <color name="accent">@android:color/system_accent1_600</color>
     <color name="notice">@android:color/system_accent1_100</color>
     <color name="on_notice">@android:color/system_accent1_900</color>
-    <color name="car_screen">@android:color/system_neutral2_100</color>
-    <color name="car_road">@android:color/system_neutral1_10</color>
-    <color name="car_route">@android:color/system_neutral2_400</color>
-    <color name="phone_road">@android:color/system_neutral1_10</color>
     <color name="icon_background">#0B6E8F</color>
+    <color name="windshield">@android:color/system_neutral2_50</color>
+    <color name="dashboard">@android:color/system_neutral2_200</color>
+    <color name="device">@android:color/system_neutral1_800</color>
+    <color name="mount">@android:color/system_neutral2_500</color>
+    <color name="map_land">@android:color/system_accent1_100</color>
+    <color name="map_sky">@android:color/system_accent1_200</color>
+    <color name="map_road">@android:color/system_neutral1_10</color>
+    <color name="map_park">#C3D8CF</color>
+    <color name="map_route">@android:color/system_accent1_600</color>
+    <color name="map_arrow">@android:color/system_accent1_800</color>
+    <color name="map_arrow_outline">@android:color/system_neutral1_10</color>
+    <color name="building_top">@android:color/system_accent1_50</color>
+    <color name="building_front">@android:color/system_accent2_200</color>
+    <color name="building_side">@android:color/system_accent2_300</color>
 </resources>

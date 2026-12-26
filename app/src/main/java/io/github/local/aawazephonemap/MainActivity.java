@@ -5,61 +5,87 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
+import android.provider.Settings.Global;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
+import android.text.style.AbsoluteSizeSpan;
+import android.text.style.ForegroundColorSpan;
+import android.view.View;
 import android.widget.Switch;
 import android.widget.TextView;
 
 public final class MainActivity extends Activity {
+    private static final String CHANGED_IN_BOOT = "phone_focus_changed_in_boot";
+    private static final String VALUE_AT_BOOT = "phone_focus_value_at_boot";
+
+    private SharedPreferences prefs;
+    private TextView notice;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        TextView view = new TextView(this);
-        int pad = (int) (24 * getResources().getDisplayMetrics().density);
-        view.setText(
-                "AA Waze Phone Map v" + BuildConfig.VERSION_NAME + "\n\n"
-                        + "Enable this module in LSPosed Manager for Android Auto "
-                        + "(com.google.android.projection.gearhead) and reboot.\n\n"
-                        + "It hooks ProjectionStateProvider.query() for Waze so Waze "
-                        + "keeps its map on the phone while connected to Android Auto."
-        );
+        setContentView(R.layout.activity_main);
+        prefs = openSharedSettings();
+        notice = findViewById(R.id.notice);
 
-        LinearLayout content = new LinearLayout(this);
-        content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(pad, pad, pad, pad);
-        content.addView(view);
-        addPhoneFocusSetting(content, pad);
+        TextView version = findViewById(R.id.version);
+        version.setText(getString(R.string.version, BuildConfig.VERSION_NAME));
 
-        // Android 15+ draws edge-to-edge, so without insets the action bar covers the text.
-        // The insets go on a wrapper because fitsSystemWindows replaces the view's own padding.
-        ScrollView container = new ScrollView(this);
-        container.setFitsSystemWindows(true);
-        container.addView(content);
-        setContentView(container);
+        Switch phoneFocus = findViewById(R.id.phone_focus);
+        phoneFocus.setText(phoneFocusLabel());
+        phoneFocus.setEnabled(prefs != null);
+        phoneFocus.setChecked(isPhoneFocusOn());
+        phoneFocus.setOnCheckedChangeListener((button, checked) -> setPhoneFocus(checked));
+        showNotice();
     }
 
-    private void addPhoneFocusSetting(LinearLayout content, int gap) {
-        SharedPreferences prefs = openSharedSettings();
+    /** One label for both lines, so the whole row is one touch target and one spoken item. */
+    private CharSequence phoneFocusLabel() {
+        SpannableStringBuilder label =
+                new SpannableStringBuilder(getString(R.string.phone_focus_title)).append('\n');
+        int start = label.length();
+        label.append(getString(R.string.phone_focus_summary));
+        label.setSpan(new AbsoluteSizeSpan(
+                        getResources().getDimensionPixelSize(R.dimen.switch_summary)),
+                start, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        label.setSpan(new ForegroundColorSpan(getColor(R.color.text_secondary)),
+                start, label.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return label;
+    }
 
-        Switch toggle = new Switch(this);
-        toggle.setText("Keep phone focus (experimental)");
-        toggle.setPadding(0, gap, 0, gap / 3);
-        toggle.setEnabled(prefs != null);
-        if (prefs != null) {
-            toggle.setChecked(prefs.getBoolean(Settings.KEEP_PHONE_FOCUS, false));
-            toggle.setOnCheckedChangeListener((button, checked) -> prefs.edit()
-                    .putBoolean(Settings.KEEP_PHONE_FOCUS, checked).apply());
+    private boolean isPhoneFocusOn() {
+        return prefs != null && prefs.getBoolean(Settings.KEEP_PHONE_FOCUS, false);
+    }
+
+    private void setPhoneFocus(boolean on) {
+        boolean before = isPhoneFocusOn();
+        if (on == before) {
+            return;
         }
-        content.addView(toggle);
+        SharedPreferences.Editor editor = prefs.edit().putBoolean(Settings.KEEP_PHONE_FOCUS, on);
+        if (prefs.getInt(CHANGED_IN_BOOT, -1) != bootCount()) {
+            editor.putInt(CHANGED_IN_BOOT, bootCount()).putBoolean(VALUE_AT_BOOT, before);
+        }
+        editor.apply();
+        showNotice();
+    }
 
-        TextView help = new TextView(this);
-        help.setText(prefs != null
-                ? "After you touch KM Auto's car screen, returns focus to Waze on the phone. "
-                        + "Waits while the keyboard is open on the car screen. "
-                        + "Needs System Framework in this module's LSPosed scope. "
-                        + "Reboot after each change."
-                : "Enable this module in LSPosed, then reopen this screen to change this.");
-        content.addView(help);
+    private void showNotice() {
+        boolean on = isPhoneFocusOn();
+        if (prefs == null) {
+            notice.setText(R.string.notice_module_off);
+        } else {
+            notice.setText(on ? R.string.notice_turned_on : R.string.notice_turned_off);
+        }
+        boolean needsRestart = prefs != null
+                && prefs.getInt(CHANGED_IN_BOOT, -1) == bootCount()
+                && prefs.getBoolean(VALUE_AT_BOOT, false) != on;
+        notice.setVisibility(prefs == null || needsRestart ? View.VISIBLE : View.GONE);
+    }
+
+    /** The system process reads the setting only when it starts. */
+    private int bootCount() {
+        return Global.getInt(getContentResolver(), Global.BOOT_COUNT, 0);
     }
 
     /**

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The route runs from the car screen onto the phone, where it is highlighted. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="312dp"
+    android:height="172dp"
+    android:viewportWidth="312"
+    android:viewportHeight="172">
+    <group>
+        <clip-path android:pathData="M14,0H298a14,14 0 0 1 14,14V126a14,14 0 0 1 -14,14H14a14,14 0 0 1 -14,-14V14a14,14 0 0 1 14,-14z" />
+        <path android:fillColor="@color/car_screen" android:pathData="M0,0H312V140H0z" />
+        <path android:strokeColor="@color/car_road" android:strokeWidth="6"
+            android:pathData="M-10,44L150,20L330,34M58,-10L84,150M150,-10L166,150M-10,124L120,108L330,122" />
+        <path android:strokeColor="@color/car_route" android:strokeWidth="7"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M24,150L36,84L158,68L240,92" />
+    </group>
+    <path android:fillColor="@color/background"
+        android:pathData="M218,18H274a18,18 0 0 1 18,18V172H200V36a18,18 0 0 1 18,-18z" />
+    <group>
+        <clip-path android:pathData="M220,24H272a14,14 0 0 1 14,14V158a14,14 0 0 1 -14,14H220a14,14 0 0 1 -14,-14V38a14,14 0 0 1 14,-14z" />
+        <path android:fillColor="@color/notice" android:pathData="M206,24H286V172H206z" />
+        <path android:strokeColor="@color/phone_road" android:strokeWidth="6"
+            android:pathData="M196,58L296,44M196,140L296,150M264,14L256,180" />
+        <path android:strokeColor="@color/accent" android:strokeWidth="9"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M196,80L232,90L236,132" />
+    </group>
+    <path android:fillColor="@color/accent" android:strokeColor="@color/notice"
+        android:strokeWidth="3" android:strokeLineJoin="round"
+        android:pathData="M236,112L250,146L236,139L222,146z" />
+</vector>

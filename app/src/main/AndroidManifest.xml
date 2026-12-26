@@ -3,14 +3,16 @@
 
     <application
         android:allowBackup="false"
-        android:label="AA Waze Phone Map">
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/AppTheme">
 
         <meta-data
             android:name="xposedmodule"
             android:value="true" />
         <meta-data
             android:name="xposeddescription"
-            android:value="Keeps Waze map active on the phone while connected to Android Auto." />
+            android:value="@string/module_description" />
         <meta-data
             android:name="xposedminversion"
             android:value="93" />

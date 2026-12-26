@@ -7,7 +7,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
+import android.text.style.URLSpan;
 import android.view.View;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -32,6 +34,11 @@ public final class MainActivity extends Activity {
 
         TextView version = findViewById(R.id.version);
         version.setText(getString(R.string.version, BuildConfig.VERSION_NAME));
+        TextView sourceLink = findViewById(R.id.source_link);
+        // LinkMovementMethod accepts taps only on the word, which is too small a target.
+        Spanned link = (Spanned) sourceLink.getText();
+        URLSpan url = link.getSpans(0, link.length(), URLSpan.class)[0];
+        sourceLink.setOnClickListener(url::onClick);
 
         setUpRow(findViewById(R.id.module), R.string.module_title, R.string.module_summary,
                 Settings.MODULE_ON, prefs != null && Settings.isModuleOn(prefs));

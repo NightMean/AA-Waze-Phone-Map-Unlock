@@ -10,4 +10,5 @@
     <string name="notice_module_off">This module is off in LSPosed. Turn it on there for Android Auto, then restart the phone.</string>
     <string name="notice_needs_system_framework">To finish, add System Framework to this module\'s scope in LSPosed, then restart the phone.</string>
     <string name="version">Version %1$s</string>
+    <string name="source_link"><a href="https://github.com/NightMean/AA-Waze-Phone-Map-Unlock">GitHub</a></string>
 </resources>

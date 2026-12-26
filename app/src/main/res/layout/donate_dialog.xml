@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="24dp"
+        android:paddingTop="12dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="@string/donate_body"
+            android:textColor="@color/text_secondary"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/donate_github"
+            style="@style/DonateOption"
+            android:text="@string/donate_github" />
+
+        <TextView
+            android:id="@+id/donate_coffee"
+            style="@style/DonateOption"
+            android:text="@string/donate_coffee" />
+
+        <TextView
+            android:id="@+id/donate_kofi"
+            style="@style/DonateOption"
+            android:text="@string/donate_kofi" />
+    </LinearLayout>
+</ScrollView>

@@ -2,23 +2,33 @@ package io.github.local.aawazephonemap;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.drawable.Animatable;
+import android.net.Uri;
 import android.os.Bundle;
-import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
-import android.text.style.URLSpan;
 import android.view.View;
 import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
 public final class MainActivity extends Activity {
     private static final String WAZE_PKG = "com.waze";
     private static final String SYSTEM_SERVER_PKG = "android";
     private static final String ACTION_CAR_CONNECTION_UPDATED =
             "androidx.car.app.connection.action.CAR_CONNECTION_UPDATED";
+
+    private static final String REPOSITORY_URL =
+            "https://github.com/NightMean/AA-Waze-Phone-Map-Unlock";
+    private static final String LICENSE_URL = REPOSITORY_URL + "/blob/main/LICENSE";
+    private static final String PRIVACY_URL =
+            REPOSITORY_URL + "/blob/main/docs/PRIVACY_POLICY.md";
+    private static final String ISSUES_URL = REPOSITORY_URL + "/issues";
 
     private SharedPreferences prefs;
     private View phoneFocus;
@@ -33,12 +43,9 @@ public final class MainActivity extends Activity {
         phoneFocus = findViewById(R.id.phone_focus);
 
         TextView version = findViewById(R.id.version);
-        version.setText(getString(R.string.version, BuildConfig.VERSION_NAME));
-        TextView sourceLink = findViewById(R.id.source_link);
-        // LinkMovementMethod accepts taps only on the word, which is too small a target.
-        Spanned link = (Spanned) sourceLink.getText();
-        URLSpan url = link.getSpans(0, link.length(), URLSpan.class)[0];
-        sourceLink.setOnClickListener(url::onClick);
+        version.setText(getString(R.string.version,
+                BuildConfig.VERSION_NAME, BuildConfig.GIT_HASH));
+        setUpLinks();
 
         setUpRow(findViewById(R.id.module), R.string.module_title, R.string.module_summary,
                 Settings.MODULE_ON, prefs != null && Settings.isModuleOn(prefs));
@@ -54,6 +61,48 @@ public final class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         refresh();
+    }
+
+    private void setUpLinks() {
+        findViewById(R.id.source).setOnClickListener(view -> openLink(REPOSITORY_URL));
+        findViewById(R.id.report).setOnClickListener(view -> openLink(ISSUES_URL));
+        findViewById(R.id.license).setOnClickListener(view -> openLink(LICENSE_URL));
+        findViewById(R.id.privacy).setOnClickListener(view -> openLink(PRIVACY_URL));
+
+        TextView donate = findViewById(R.id.donate);
+        donate.setOnClickListener(view -> showDonateDialog());
+        ((Animatable) donate.getCompoundDrawablesRelative()[0]).start();
+    }
+
+    private void showDonateDialog() {
+        View content = getLayoutInflater().inflate(R.layout.donate_dialog, null);
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle(R.string.donate_title)
+                .setView(content)
+                .setNegativeButton(R.string.close, null)
+                .create();
+        setUpDonateOption(dialog, content.findViewById(R.id.donate_github),
+                "https://github.com/sponsors/NightMean");
+        setUpDonateOption(dialog, content.findViewById(R.id.donate_coffee),
+                "https://buymeacoffee.com/nightmean");
+        setUpDonateOption(dialog, content.findViewById(R.id.donate_kofi),
+                "https://ko-fi.com/nightmean");
+        dialog.show();
+    }
+
+    private void setUpDonateOption(AlertDialog dialog, View option, String url) {
+        option.setOnClickListener(view -> {
+            dialog.dismiss();
+            openLink(url);
+        });
+    }
+
+    private void openLink(String url) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        } catch (ActivityNotFoundException e) {
+            Toast.makeText(this, R.string.no_browser, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void setUpRow(View row, int title, int summary, String key, boolean checked) {

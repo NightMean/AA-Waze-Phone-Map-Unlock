@@ -26,13 +26,13 @@ Open the module's settings from LSPosed Manager and turn off **Waze map on this 
 
 ## Keep Phone Focus (Experimental)
 
-After you touch the car screen in KM Auto, the Waze map on your phone can stop moving as you drive. Android has only one active screen, and the touch makes the car screen the active one. This option makes Waze on the phone active again after each touch. It is off by default. While it is off, the module only waits in `system_server` for a change of the setting, and only if you added System Framework to its scope.
+After you touch the car screen in KM Auto, the Waze map on your phone can stop following your car or jump around. Android has only one active screen, and the touch makes the car screen the active one. This option makes Waze on the phone active again after each touch. It is off by default. While it is off, the module only waits in `system_server` for a change of the setting, and only if you added System Framework to its scope.
 
 - About 1 second after the last touch on the car screen, the focus returns to the phone.
 - While a keyboard is open on the car screen, the focus stays there. After you close it, or tap a text field without typing, the focus returns after about 4 seconds.
 - Nothing happens when Waze is not visible on the phone.
 
-It is not confirmed that lost focus is what stops the map, and the option has not been tested in a car.
+It is not confirmed that lost focus causes these map problems, and the option has not been tested in a car.
 
 1. In **LSPosed Manager**, add **System Framework** to the scope of **AA Waze Phone Map**, then reboot. This is needed once, and again after each update of the module.
 2. Open the module's settings from LSPosed Manager and turn on **Keep phone focus**. You can turn it on or off at any time without a reboot.

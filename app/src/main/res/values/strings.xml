@@ -3,9 +3,9 @@
     <string name="app_name">AA Waze Phone Map</string>
     <string name="module_description">Keeps Waze map active on the phone while connected to Android Auto.</string>
     <string name="module_title">Waze map on this phone</string>
-    <string name="module_summary">When Android Auto connects, Waze hides the map on your phone. This keeps the map on your phone as well as on the car screen.</string>
+    <string name="module_summary">Keeps the Waze map on your phone while Android Auto is connected, as well as on the car screen.</string>
     <string name="phone_focus_title">Keep phone focus</string>
-    <string name="phone_focus_summary">After you touch the car screen in <a href="https://koalamirror.com">KM Auto</a>, the Waze map on your phone can stop moving as you drive. With this on, the map keeps up with your car.</string>
+    <string name="phone_focus_summary">Keeps the Waze map on your phone centered on your car after you touch the car screen in <a href="https://koalamirror.com">KM Auto</a>.</string>
     <string name="experimental">Experimental</string>
     <string name="notice_module_off">This module is off in LSPosed. Turn it on there for Android Auto, then restart the phone.</string>
     <string name="notice_needs_system_framework">To finish, add System Framework to this module\'s scope in LSPosed, then restart the phone.</string>

@@ -59,7 +59,7 @@ final class PhoneFocusKeeper {
 
     private int bootPolls;
     private boolean enabled;
-    private boolean receiving;
+    private boolean failed;
     private int carDisplay = Display.INVALID_DISPLAY;
     private boolean listening;
     private long carOnTopSince;
@@ -87,20 +87,20 @@ final class PhoneFocusKeeper {
     /** An uncaught exception here would restart Android, so any failure only stops this feature. */
     private Runnable guarded(Task task) {
         return () -> {
+            if (failed) {
+                return;
+            }
             try {
                 task.run();
             } catch (Throwable t) {
+                // The receiver stays, so that the settings screen can report the failure. Its messages
+                // share the handler and must not be removed, because Android waits for the answer.
+                failed = true;
                 enabled = false;
                 carDisplay = Display.INVALID_DISPLAY;
-                handler.removeCallbacksAndMessages(null);
                 if (displays != null) {
                     displays.unregisterDisplayListener(displayListener);
                     displays = null;
-                }
-                if (receiving) {
-                    receiving = false;
-                    // Without an answer, the settings screen reports that this part is missing.
-                    context.unregisterReceiver(reloadReceiver);
                 }
                 log.write("Phone focus stopped after an error", t);
             }
@@ -108,9 +108,7 @@ final class PhoneFocusKeeper {
     }
 
     private void waitForBoot() throws ReflectiveOperationException {
-        Object booted = Class.forName("android.os.SystemProperties")
-                .getMethod("get", String.class).invoke(null, "sys.boot_completed");
-        if (!"1".equals(booted)) {
+        if (!isBooted()) {
             if (++bootPolls >= MAX_BOOT_POLLS) {
                 throw new IllegalStateException("Android did not report a completed boot");
             }
@@ -121,15 +119,14 @@ final class PhoneFocusKeeper {
         Class<?> activityThread = Class.forName("android.app.ActivityThread");
         context = (Context) activityThread.getMethod("getSystemContext")
                 .invoke(activityThread.getMethod("currentActivityThread").invoke(null));
+        // Any app can send this, but it only makes this class read its own settings again.
+        context.registerReceiver(reloadReceiver, new IntentFilter(Settings.ACTION_RELOAD), null,
+                handler, Context.RECEIVER_EXPORTED);
         windows = new WindowManagerAccess(systemServer);
         keyboard = new KeyboardAccess(systemServer);
         activities = context.getSystemService(ActivityManager.class);
         displays = context.getSystemService(DisplayManager.class);
         displays.registerDisplayListener(displayListener, handler);
-        // Any app can send this, but it only makes this class read its own settings again.
-        context.registerReceiver(reloadReceiver, new IntentFilter(Settings.ACTION_RELOAD), null,
-                handler, Context.RECEIVER_EXPORTED);
-        receiving = true;
         enabled = readSetting.getAsBoolean();
         log.write("Phone focus ready, " + (enabled ? "on" : "off"), null);
         for (Display display : displays.getDisplays()) {
@@ -137,16 +134,20 @@ final class PhoneFocusKeeper {
         }
     }
 
+    /** The sys.boot_completed property is no substitute: it survives a restart of system_server. */
+    private boolean isBooted() throws ReflectiveOperationException {
+        Class<?> type = Class.forName("android.app.ActivityManagerInternal");
+        Object service = localService(systemServer, type);
+        return service != null && (boolean) method(type, "isBooted").invoke(service);
+    }
+
     private final BroadcastReceiver reloadReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            boolean ordered = isOrderedBroadcast();
-            guarded(() -> {
-                reloadSetting();
-                if (ordered) {
-                    setResultCode(Settings.RESULT_RUNNING);
-                }
-            }).run();
+            guarded(PhoneFocusKeeper.this::reloadSetting).run();
+            if (isOrderedBroadcast()) {
+                setResultCode(failed ? Settings.RESULT_FAILED : Settings.RESULT_RUNNING);
+            }
         }
     };
 
@@ -158,7 +159,6 @@ final class PhoneFocusKeeper {
         }
         log.write("Phone focus turned " + (enabled ? "on" : "off"), null);
         carOnTopSince = 0;
-        phoneHasFocus = false;
         if (enabled && carDisplay != Display.INVALID_DISPLAY) {
             scheduleCheck();
         }
@@ -232,8 +232,13 @@ final class PhoneFocusKeeper {
                 || !isWazeOnPhone()) {
             return;
         }
-        windows.moveToTop(Display.DEFAULT_DISPLAY);
         phoneHasFocus = true;
+        if (touching) {
+            // A new touch came during the checks above, and may not have seen the flag.
+            phoneHasFocus = false;
+            return;
+        }
+        windows.moveToTop(Display.DEFAULT_DISPLAY);
         if (returns++ == 0) {
             log.write("Returned focus to the phone", null);
         }
@@ -241,10 +246,11 @@ final class PhoneFocusKeeper {
 
     /**
      * The keyboard connection went to Waze together with the focus, but the car app is not told,
-     * so its next request for the keyboard would fail.
+     * so its next request for the keyboard would fail. That is also true after the user turned the
+     * setting off in the meantime.
      */
     private void reconnectCarApp() throws ReflectiveOperationException {
-        if (!enabled || carDisplay == Display.INVALID_DISPLAY) {
+        if (carDisplay == Display.INVALID_DISPLAY) {
             return;
         }
         windows.moveToTop(carDisplay);

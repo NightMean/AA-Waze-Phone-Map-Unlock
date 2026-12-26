@@ -13,6 +13,9 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.text.method.LinkMovementMethod;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
+import android.widget.Button;
+import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -30,9 +33,32 @@ public final class MainActivity extends Activity {
             REPOSITORY_URL + "/blob/main/docs/PRIVACY_POLICY.md";
     private static final String ISSUES_URL = REPOSITORY_URL + "/issues";
 
+    private static final View.AccessibilityDelegate ANNOUNCE_AS_BUTTON =
+            new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(
+                        View view, AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(view, info);
+                    info.setClassName(Button.class.getName());
+                }
+            };
+
+    /** The switch next to the text already offers the same action with its name and state. */
+    private static final View.AccessibilityDelegate ANNOUNCE_AS_TEXT =
+            new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(
+                        View view, AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(view, info);
+                    info.removeAction(AccessibilityNodeInfo.AccessibilityAction.ACTION_CLICK);
+                    info.setClickable(false);
+                }
+            };
+
     private SharedPreferences prefs;
     private View phoneFocus;
     private TextView notice;
+    private AlertDialog donateDialog;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,7 +89,18 @@ public final class MainActivity extends Activity {
         refresh();
     }
 
+    @Override
+    protected void onDestroy() {
+        if (donateDialog != null) {
+            donateDialog.dismiss();
+        }
+        super.onDestroy();
+    }
+
     private void setUpLinks() {
+        for (int id : new int[]{R.id.source, R.id.report, R.id.donate, R.id.license, R.id.privacy}) {
+            findViewById(id).setAccessibilityDelegate(ANNOUNCE_AS_BUTTON);
+        }
         findViewById(R.id.source).setOnClickListener(view -> openLink(REPOSITORY_URL));
         findViewById(R.id.report).setOnClickListener(view -> openLink(ISSUES_URL));
         findViewById(R.id.license).setOnClickListener(view -> openLink(LICENSE_URL));
@@ -76,23 +113,24 @@ public final class MainActivity extends Activity {
 
     private void showDonateDialog() {
         View content = getLayoutInflater().inflate(R.layout.donate_dialog, null);
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        donateDialog = new AlertDialog.Builder(this)
                 .setTitle(R.string.donate_title)
                 .setView(content)
                 .setNegativeButton(R.string.close, null)
                 .create();
-        setUpDonateOption(dialog, content.findViewById(R.id.donate_github),
+        setUpDonateOption(content.findViewById(R.id.donate_github),
                 "https://github.com/sponsors/NightMean");
-        setUpDonateOption(dialog, content.findViewById(R.id.donate_coffee),
+        setUpDonateOption(content.findViewById(R.id.donate_coffee),
                 "https://buymeacoffee.com/nightmean");
-        setUpDonateOption(dialog, content.findViewById(R.id.donate_kofi),
+        setUpDonateOption(content.findViewById(R.id.donate_kofi),
                 "https://ko-fi.com/nightmean");
-        dialog.show();
+        donateDialog.show();
     }
 
-    private void setUpDonateOption(AlertDialog dialog, View option, String url) {
+    private void setUpDonateOption(View option, String url) {
+        option.setAccessibilityDelegate(ANNOUNCE_AS_BUTTON);
         option.setOnClickListener(view -> {
-            dialog.dismiss();
+            donateDialog.dismiss();
             openLink(url);
         });
     }
@@ -120,6 +158,7 @@ public final class MainActivity extends Activity {
         TextView summaryView = row.findViewById(R.id.summary);
         summaryView.setText(getText(summary));
         summaryView.setMovementMethod(LinkMovementMethod.getInstance());
+        summaryView.setAccessibilityDelegate(ANNOUNCE_AS_TEXT);
         summaryView.setOnClickListener(view -> {
             // A tap on the link selects it, and must not also flip the switch.
             if (summaryView.getSelectionStart() == -1) {
@@ -137,7 +176,10 @@ public final class MainActivity extends Activity {
     // The hooked processes read the file as soon as they are told, so it must be written by then.
     @SuppressLint("ApplySharedPref")
     private void save(String key, boolean on) {
-        prefs.edit().putBoolean(key, on).commit();
+        if (!prefs.edit().putBoolean(key, on).commit()) {
+            Toast.makeText(this, R.string.not_saved, Toast.LENGTH_LONG).show();
+            return;
+        }
         if (Settings.MODULE_ON.equals(key)) {
             // Waze asks Android Auto for the connection again, and gets the new answer.
             sendBroadcast(new Intent(ACTION_CAR_CONNECTION_UPDATED).setPackage(WAZE_PKG));
@@ -156,9 +198,14 @@ public final class MainActivity extends Activity {
         sendOrderedBroadcast(reload, null, new BroadcastReceiver() {
             @Override
             public void onReceive(Context context, Intent intent) {
-                boolean missing = getResultCode() != Settings.RESULT_RUNNING;
-                showNotice(missing && Settings.isPhoneFocusOn(prefs)
-                        ? R.string.notice_needs_system_framework : 0);
+                int result = getResultCode();
+                if (!Settings.isPhoneFocusOn(prefs) || result == Settings.RESULT_RUNNING) {
+                    showNotice(0);
+                } else {
+                    showNotice(result == Settings.RESULT_FAILED
+                            ? R.string.notice_phone_focus_failed
+                            : R.string.notice_needs_system_framework);
+                }
             }
         }, null, 0, null, null);
     }
@@ -167,7 +214,13 @@ public final class MainActivity extends Activity {
         if (text != 0) {
             notice.setText(text);
         }
+        boolean appears = text != 0 && notice.getVisibility() != View.VISIBLE;
         notice.setVisibility(text != 0 ? View.VISIBLE : View.GONE);
+        if (appears) {
+            // The switch that causes it can be far below it in landscape or with large text.
+            ScrollView screen = findViewById(R.id.screen);
+            screen.post(() -> screen.smoothScrollTo(0, 0));
+        }
     }
 
     /**

@@ -10,6 +10,8 @@
     <string name="notice_module_off">This module is off in LSPosed. Turn it on there for Android Auto, then restart the phone.</string>
     <string name="notice_needs_system_framework">To finish, add System Framework to this module\'s scope in LSPosed, then restart the phone.</string>
     <string name="version" translatable="false">AA Waze Phone Map v%1$s (%2$s)</string>
+    <string name="notice_phone_focus_failed">Keep phone focus could not run on this phone. The LSPosed log shows the reason.</string>
+    <string name="not_saved">The change could not be saved.</string>
     <string name="source" translatable="false">GitHub</string>
     <string name="report">Report issue</string>
     <string name="donate">Donate</string>

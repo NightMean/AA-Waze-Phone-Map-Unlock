@@ -2,6 +2,7 @@
 <!-- Android 15+ draws edge-to-edge. The insets go on the ScrollView because fitsSystemWindows
      replaces the view's own padding. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/screen"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"

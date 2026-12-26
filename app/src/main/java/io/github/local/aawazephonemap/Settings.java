@@ -10,10 +10,11 @@ final class Settings {
 
     /**
      * Asks the part in system_server to read the settings again. It answers with
-     * {@link #RESULT_RUNNING}; no answer means that LSPosed did not load it.
+     * {@link #RESULT_RUNNING} or {@link #RESULT_FAILED}; no answer means that LSPosed did not load it.
      */
     static final String ACTION_RELOAD = BuildConfig.APPLICATION_ID + ".RELOAD_SETTINGS";
     static final int RESULT_RUNNING = 1;
+    static final int RESULT_FAILED = 2;
 
     static boolean isModuleOn(SharedPreferences prefs) {
         return prefs.getBoolean(MODULE_ON, true);

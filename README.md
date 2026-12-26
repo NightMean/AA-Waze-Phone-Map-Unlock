@@ -24,7 +24,7 @@ Open the module's settings from LSPosed Manager and turn off **Waze map on this 
 
 ## Keep Phone Focus (Experimental)
 
-With KM Auto, a touch on the car screen takes focus away from the phone. This option gives the focus back to Waze, for cases where the Waze map stops following after such a touch. It is off by default. While it is off, the module only waits in `system_server` for a change of the setting, and only if you added System Framework to its scope.
+When you touch the car screen in KM Auto, the Waze map on your phone can stop following your drive. Android has only one active screen, and the touch makes the car screen the active one. This option makes Waze on the phone active again after each touch. It is off by default. While it is off, the module only waits in `system_server` for a change of the setting, and only if you added System Framework to its scope.
 
 - About 1 second after the last touch on the car screen, the focus returns to the phone.
 - While a keyboard is open on the car screen, the focus stays there. After you close it, or tap a text field without typing, the focus returns after about 4 seconds.

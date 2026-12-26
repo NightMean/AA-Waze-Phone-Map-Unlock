@@ -64,6 +64,10 @@ The option calls Android's own window manager and hooks no methods, so it does n
    ```
 4. Open **LSPosed Manager**, enable **AA Waze Phone Map** with scope set to **Android Auto** (`com.google.android.projection.gearhead`), and reboot.
 
+## Privacy
+
+The app collects no data and has no Internet permission. See the [privacy policy](docs/PRIVACY_POLICY.md).
+
 ## Credits
 
 - [Stashboy/AAPwned](https://github.com/Stashboy/AAPwned) — for documenting the `ProjectionStateProvider.query()` interception pattern in [`AaWazeHook.kt`](https://github.com/Stashboy/AAPwned/blob/main/aa-display/src/main/java/io/github/stashboy/aa/pwned/xposed/hook/aa/AaWazeHook.kt).

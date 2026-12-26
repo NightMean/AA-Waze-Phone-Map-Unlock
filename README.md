@@ -11,6 +11,8 @@
 
 ## Why This Exists
 
+When Android Auto connects, Waze hides the map on your phone and tells you to use the car screen. This module keeps the map on your phone.
+
 Full Android Auto mirroring modules hook `LoadedApk`, `Instrumentation`, and display/projection classes inside `gearhead` and `system_server`. When paired with another Zygisk/Pine projection engine (such as [KM Auto](https://koalamirror.com)), those overlapping hooks collide and crash `gearhead` with `SIGABRT`.
 
 By default, this module isolates only the Waze connection-state check:

@@ -1,59 +1,38 @@
 <div align="center">
   <img src="docs/images/icon.svg" width="112" height="112" alt="AA Waze Phone Map icon">
   <h1>AA-Waze-Phone-Map-Unlock</h1>
-  <p>Minimal LSPosed module that keeps Waze's map active on your phone while connected to Android Auto.</p>
+  <p>Keeps the Waze map on your phone while Android Auto is connected. A module for Vector and LSPosed.</p>
 </div>
 
 <p align="center">
   <a href="https://github.com/NightMean/AA-Waze-Phone-Map-Unlock/releases/latest"><img src="https://img.shields.io/github/v/release/NightMean/AA-Waze-Phone-Map-Unlock?style=flat-square&label=Release" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Android-12%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 12+">
-  <img src="https://img.shields.io/badge/LSPosed-API%2093%2B-blue?style=flat-square" alt="LSPosed API 93+">
+  <img src="https://img.shields.io/badge/Vector%20%7C%20LSPosed-API%2093%2B-blue?style=flat-square" alt="Vector or LSPosed, API 93+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
-## Why This Exists
+## What It Does
 
-When Android Auto connects, Waze hides the map on your phone. This module keeps the map on your phone as well as on the car screen.
+When Android Auto connects, Waze moves its map to the car screen and hides it on your phone. With this module, you see the map on both.
 
-Full Android Auto mirroring modules hook `LoadedApk`, `Instrumentation`, and display/projection classes inside `gearhead` and `system_server`. When paired with another Zygisk/Pine projection engine (such as [KM Auto](https://koalamirror.com)), those overlapping hooks collide and crash `gearhead` with `SIGABRT`.
+- **Waze map on this phone:** tells Waze that no car is connected. Other apps still get the real answer.
+- **Keep phone focus** (experimental, off by default): keeps the map on your phone centered on your car after you touch the car screen in [KM Auto](https://koalamirror.com).
 
-By default, this module isolates only the Waze connection-state check:
-- Hooks only `com.google.android.apps.auto.components.projectionstate.ProjectionStateProvider.query(...)` inside `com.google.android.projection.gearhead`.
-- Returns `CarConnectionState = 0` (`NOT_CONNECTED`) only when `callingPackage == "com.waze"`.
-- Leaves `system_server`, `LoadedApk`, `Instrumentation`, and all display/layout classes untouched.
+[How it works](docs/HOW_IT_WORKS.md) explains both options in detail.
 
 ## Requirements
 
 - Rooted Android 12+ device (any manufacturer); **Keep phone focus** needs Android 16+
-- LSPosed (API 93+), for example [Vector](https://github.com/JingMatrix/Vector)
+- [Vector](https://github.com/JingMatrix/Vector) or [LSPosed](https://github.com/LSPosed/LSPosed) (API 93+); tested with Vector 2.2
 - Android Auto (`com.google.android.projection.gearhead`)
 - Waze (`com.waze`)
 
 ## Install
 
 1. Download the APK from the [latest release](https://github.com/NightMean/AA-Waze-Phone-Map-Unlock/releases/latest) and install it.
-2. Open **LSPosed Manager**, enable **AA Waze Phone Map** with scope set to **Android Auto** (`com.google.android.projection.gearhead`), and reboot.
-
-## Turn It Off Without a Reboot
-
-Open the module's settings from LSPosed Manager and turn off **Waze map on this phone**. Waze is told to check the connection again, and gets Android Auto's real answer. If the Waze map does not change, restart Waze. Turning the module off in LSPosed Manager still needs a reboot.
-
-## Keep Phone Focus (Experimental)
-
-After you touch the car screen in KM Auto, the Waze map on your phone can stop following your car or jump around. Android has only one active screen, and the touch makes the car screen the active one. This option makes Waze on the phone active again after each touch. It is off by default. While it is off, the module only waits in `system_server` for a change of the setting and for the car screen to connect, and only if you added System Framework to its scope.
-
-- About 1 second after the last touch on the car screen, the focus returns to the phone.
-- While a keyboard is open on the car screen, the focus stays there. After you close it, or tap a text field without typing, the focus returns after about 4 seconds.
-- Nothing happens when Waze is not visible on the phone.
-
-It is not confirmed that lost focus causes these map problems, and the option has not been tested in a car.
-
-1. In **LSPosed Manager**, add **System Framework** to the scope of **AA Waze Phone Map**, then reboot. This is needed once, and again after each update of the module.
-2. Open the module's settings from LSPosed Manager and turn on **Keep phone focus**. You can turn it on or off at any time without a reboot.
-
-The LSPosed log shows `Phone focus ready` after the reboot, then `Car display ... connected` and `Returned focus to the phone` when you use KM Auto.
-
-The option calls Android's own window manager and hooks no methods, so it does not overlap with KM Auto's hooks. It needs Android 16 or newer, because older versions do not have all the internal names it uses. They were checked on Android 16 and 17. If a name is missing, the option stops, the settings screen shows a notice, and the LSPosed log shows the reason. The Waze map option still works.
+2. In Vector or LSPosed, turn on **AA Waze Phone Map** and select **Android Auto** in its scope.
+3. Optional: to use **Keep phone focus**, also select **System Framework**, and turn the option on in the app.
+4. Restart the phone.
 
 ## Build From Source
 

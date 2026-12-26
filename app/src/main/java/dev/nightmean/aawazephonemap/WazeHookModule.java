@@ -15,6 +15,9 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 /**
  * Minimal LSPosed hook that tells Waze Android Auto is not connected when Waze queries
  * Android Auto's ProjectionStateProvider, keeping Waze's map active on the phone.
+ *
+ * <p>The Waze hook is adapted from AaWazeHook.kt in https://github.com/Stashboy/AAPwned (GPL-3.0),
+ * rewritten in Java and changed in December 2026.
  */
 public final class WazeHookModule implements IXposedHookLoadPackage {
     private static final String TAG = "[AAWazePhoneMap] ";

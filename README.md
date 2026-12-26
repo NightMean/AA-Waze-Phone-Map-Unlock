@@ -6,7 +6,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Android-12%2B-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 12+">
   <img src="https://img.shields.io/badge/LSPosed-API%2093%2B-blue?style=flat-square" alt="LSPosed API 93+">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="License: MIT"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-green?style=flat-square" alt="License: GPL-3.0"></a>
 </p>
 
 ## Why This Exists
@@ -70,7 +70,7 @@ The app collects no data and has no Internet permission. See the [privacy policy
 
 ## Credits
 
-- [Stashboy/AAPwned](https://github.com/Stashboy/AAPwned) — for documenting the `ProjectionStateProvider.query()` interception pattern in [`AaWazeHook.kt`](https://github.com/Stashboy/AAPwned/blob/main/aa-display/src/main/java/io/github/stashboy/aa/pwned/xposed/hook/aa/AaWazeHook.kt).
+- [Stashboy/AAPwned](https://github.com/Stashboy/AAPwned) (GPL-3.0): the Waze hook in this module is a Java adaptation of [`AaWazeHook.kt`](https://github.com/Stashboy/AAPwned/blob/main/aa-display/src/main/java/io/github/stashboy/aa/pwned/xposed/hook/aa/AaWazeHook.kt).
 
 ## Donations
 
@@ -80,4 +80,4 @@ The app collects no data and has no Internet permission. See the [privacy policy
 
 ## License
 
-Licensed under the [MIT License](LICENSE).
+Licensed under the [GNU General Public License v3.0](LICENSE).

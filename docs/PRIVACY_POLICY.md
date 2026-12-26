@@ -5,9 +5,9 @@ AA Waze Phone Map collects no data. It has no accounts, ads, analytics, or crash
 ## What Stays on Your Phone
 
 - **Your settings.** The app saves whether each of its two switches is on.
-- **Log entries.** The module writes to the LSPosed log when it starts, when the car screen connects or disconnects, when it returns focus to the phone, and when an error occurs. The entries contain no location, route, or Waze data.
+- **Log entries.** The module writes to the LSPosed log when it starts, when the car screen connects or disconnects, when it returns focus to the phone, when you turn **Keep phone focus** on or off, and when an error occurs. The entries contain no location, route, or Waze data.
 
-The module runs inside Android Auto and, if you added System Framework to its scope, inside Android itself. In Android Auto, it answers one question from Waze: whether a car is connected. In Android, it checks which screen is active, whether Waze is visible, and whether a keyboard is open on the car screen, and does not save this. It does not read your location, your routes, or what you type.
+The module runs inside Android Auto and, if you added System Framework to its scope, inside Android itself. In Android Auto, it answers one question from Waze: whether a car is connected. In Android, it waits for the car screen to connect. While **Keep phone focus** is on and the car screen is connected, it checks which screen is active, whether Waze is visible, whether a text field is active, and whether a keyboard is open. It also notes when you touch the car screen, but not where. It does not save any of this. It does not read your location, your routes, or what you type.
 
 ## Links in the App
 
